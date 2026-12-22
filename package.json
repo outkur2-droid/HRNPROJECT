@@ -17,7 +17,7 @@
                             "vite":  "^8.4.5"
                         },
     "description":  "PlayStation 5 PC \u0026 Linux Console Launcher",
-    "author":  "outku",
+    "author":  "HRNPROJECT \u003chrnproject@outku.dev\u003e",
     "build":  {
                   "appId":  "com.hrnproject.launcher",
                   "productName":  "HRNPROJECT",
@@ -53,5 +53,6 @@
                          "lucide-react":  "^1.95.0",
                          "react":  "^19.3.1",
                          "react-dom":  "^19.3.1"
-                     }
+                     },
+    "homepage":  "https://github.io"
 }
