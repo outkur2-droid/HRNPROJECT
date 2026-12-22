@@ -1,0 +1,1 @@
+CreateObject("Wscript.Shell").Run """C:\Users\outku\PlayStation5\node_modules\electron\dist\electron.exe"" ""C:\Users\outku\PlayStation5"" --no-sandbox", 0, False

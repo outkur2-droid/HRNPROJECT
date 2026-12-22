@@ -1,0 +1,129 @@
+import React, { useEffect, useState, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import BootScreen from './BootScreen.jsx';
+import { Ps5Particles } from './ps5particles.js';
+import bgmSrc from './assets/bgm.mp3';
+const h = React.createElement;
+const DEF_ITEMS = [
+  { id: 'val', title: 'VALORANT', cat: 'games', path: '', url: '', cover: '', hours: '142s', tr: '18 / 30', desc: 'Taktiksel 5v5 karakter tabanlı nişancı oyunu.' },
+  { id: 'gta4', title: 'GTA IV', cat: 'games', path: '', url: '', cover: '', hours: '86s', tr: '34 / 55', desc: 'Liberty City sokaklarında Niko Bellic hikayesi.' },
+  { id: 'rbx', title: 'ROBLOX', cat: 'games', path: '', url: '', cover: '', hours: '64s', tr: '12 / 20', desc: 'Milyonlarca topluluk deneyimi ve oyun dünyası.' },
+  { id: 'yt', title: 'YouTube', cat: 'media', path: '', url: 'https://youtube.com', cover: '', hours: '210s', tr: 'Medya', desc: 'Videolar, canlı yayınlar ve abonelikler.' },
+  { id: 'sp', title: 'Spotify', cat: 'media', path: '', url: 'https://spotify.com', cover: '', hours: '95s', tr: 'Medya', desc: 'Müzikler ve çalma listeleri.' }
+];export default function App() {
+  const [users, setUsers] = useState(() => { try { return JSON.parse(localStorage.getItem('ps5_users')) || [{ id: 'u1', name: 'Utku' }]; } catch { return [{ id: 'u1', name: 'Utku' }]; } });
+  const [curUser, setCurUser] = useState(null);
+  const [items, setItems] = useState(() => { try { return JSON.parse(localStorage.getItem('ps5_items')) || DEF_ITEMS; } catch { return DEF_ITEMS; } });
+  const [cat, setCat] = useState('all');
+  const [idx, setIdx] = useState(0);
+  const [clock, setClock] = useState('');
+  const [qOpen, setQOpen] = useState(false);
+  const [qText, setQText] = useState('');
+  const [sysMenu, setSysMenu] = useState(false);
+  const [modal, setModal] = useState(null);
+  const [fTitle, setFTitle] = useState('');
+  const [fPath, setFPath] = useState('');
+  const [fUrl, setFUrl] = useState('');
+  const [fCover, setFCover] = useState('');
+  const bgmRef = useRef(null); const menuBgRef = useRef(null); useEffect(() => { if (!curUser || !menuBgRef.current) return; const ps = new Ps5Particles(menuBgRef.current, 'bottom', { light: true }); ps.start(); return () => ps.stop(); }, [curUser]);
+
+  useEffect(() => { localStorage.setItem('ps5_users', JSON.stringify(users)); }, [users]);
+  useEffect(() => { localStorage.setItem('ps5_items', JSON.stringify(items)); }, [items]);
+  useEffect(() => { const t = () => setClock(new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })); t(); const iv = setInterval(t, 1000); return () => clearInterval(iv); }, []);
+
+  const startBgm = () => { if (!bgmRef.current) { const a = new Audio(bgmSrc); a.loop = true; a.volume = 0.25; bgmRef.current = a; } bgmRef.current.play().catch(() => {}); };
+
+  const baseList = cat === 'all' ? items : items.filter((x) => x.cat === cat);
+  const list = qText.trim() ? baseList.filter((x) => x.title.toLowerCase().includes(qText.trim().toLowerCase())) : baseList;
+  const cur = list[idx] || list[0] || items[0];
+
+  useEffect(() => {
+    if (!curUser || modal) return;
+    const k = (e) => {
+      if (e.key === 'ArrowRight') setIdx((i) => (i + 1) % Math.max(1, list.length));
+      else if (e.key === 'ArrowLeft') setIdx((i) => (i - 1 + Math.max(1, list.length)) % Math.max(1, list.length));
+      else if (e.key === 'Enter' && cur) launch(cur);
+    };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [curUser, modal, list.length, cur]);
+
+  const launch = async (it) => {
+    if (!it) return;
+    if (bgmRef.current) bgmRef.current.pause();
+    if (it.id === 'rbx' && !it.path) await window.tv?.launchRoblox?.();
+    else if (it.path) await window.tv?.launch?.(it.path);
+    else if (it.url) await window.tv?.openUrl?.(it.url);
+  };
+
+  const openEdit = (it) => { setModal(it); setFTitle(it.title); setFPath(it.path || ''); setFUrl(it.url || ''); setFCover(it.cover || ''); };
+  const save = (e) => {
+    e.preventDefault(); if (!fTitle.trim()) return;
+    if (modal === 'new') setItems((p) => [...p, { id: 'c-' + Date.now(), title: fTitle.trim(), cat: fPath ? 'games' : 'media', path: fPath, url: fUrl, cover: fCover, hours: '0s', tr: 'Yeni', desc: fPath || fUrl || 'Özel uygulama' }]);
+    else setItems((p) => p.map((x) => x.id === modal.id ? { ...x, title: fTitle.trim(), path: fPath, url: fUrl, cover: fCover } : x));
+    setModal(null);
+  };
+  const del = (id) => { setItems((p) => p.filter((x) => x.id !== id)); setIdx(0); setModal(null); };
+
+  if (!curUser) return h(BootScreen, {
+    users,
+    onPick: (u) => { startBgm(); setCurUser(u); },
+    onAdd: (name, av) => { const nu = { id: 'u-' + Date.now(), name, av }; setUsers((p) => [...p, nu]); return nu; },
+    onEdit: (id, patch) => setUsers((p) => p.map((x) => x.id === id ? { ...x, ...patch } : x)),
+    onDelete: (id) => setUsers((p) => p.length > 1 ? p.filter((x) => x.id !== id) : p)
+  });  return h('div', { onClick: () => startBgm(), className: 'relative flex h-screen w-screen flex-col justify-between overflow-hidden bg-[#13110f] text-white select-none' },
+    h('canvas', { ref: menuBgRef, className: 'pointer-events-none absolute inset-0 h-full w-full block opacity-95' }),
+    cur?.cover && h('img', { src: cur.cover, className: 'pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25 transition-all duration-700' }),
+    h('div', { className: 'pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_12%,rgba(145,105,60,0.34),rgba(13,14,19,0.88)_62%)]' }),
+    h('header', { className: 'relative z-20 flex items-center justify-between px-12 pt-5 pb-1' },
+      h('div', { className: 'flex items-center gap-6' },
+        ['all', 'games', 'media'].map((c) => h('button', { key: c, onClick: () => { setCat(c); setIdx(0); }, className: 'px-3.5 py-1 text-[21px] tracking-wide transition-all ' + (cat === c ? 'border border-white/25 bg-white/[0.08] font-normal text-white' : 'border border-transparent font-extralight text-white/55 hover:text-white/90') }, c === 'all' ? 'T\u00fcm\u00fc' : c === 'games' ? 'Oyunlar' : 'Medya'))
+      ),
+      h('div', { className: 'relative flex items-center gap-5' },
+        qOpen && h('input', { autoFocus: true, value: qText, onChange: (e) => { setQText(e.target.value); setIdx(0); }, placeholder: 'Ara...', className: 'w-48 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs text-white outline-none backdrop-blur-xl' }),
+        h('button', { onClick: () => { setModal('new'); setFTitle(''); setFPath(''); setFUrl(''); setFCover(''); }, className: 'rounded-full border border-white/20 bg-white/[0.08] px-4 py-1.5 text-xs font-light tracking-wide text-white/90 backdrop-blur-md transition hover:border-white/50 hover:bg-white/15' }, '+ Oyun / EXE Ekle'),
+        h('button', { onClick: () => { setQOpen((v) => !v); setQText(''); }, className: 'grid h-9 w-9 place-items-center rounded-full text-white/90 hover:bg-white/10' }, h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '2', className: 'h-5 w-5' }, h('circle', { cx: '11', cy: '11', r: '7' }), h('path', { d: 'm20 20-3.5-3.5' }))),
+        h('button', { onClick: () => setSysMenu((v) => !v), className: 'grid h-9 w-9 place-items-center rounded-full text-white/90 hover:bg-white/10' }, h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '1.8', className: 'h-5 w-5' }, h('circle', { cx: '12', cy: '12', r: '3' }), h('path', { d: 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z' }))),
+        h('button', { onClick: () => setCurUser(null), title: curUser.name, className: 'relative grid h-9 w-9 place-items-center overflow-hidden rounded-full ring-1 ring-white/50 transition hover:scale-105' },
+          curUser.pic ? h('img', { src: curUser.pic, className: 'h-full w-full object-cover' }) : h('div', { className: 'grid h-full w-full place-items-center bg-gradient-to-br ' + (curUser.grad || 'from-sky-400 to-indigo-600') + ' text-sm font-medium' }, (curUser.name?.[0] || 'U').toUpperCase()),
+          h('span', { className: 'absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#13110f]' })
+        ),
+        h('span', { className: 'text-xl font-light tracking-wider text-white/95' }, clock),
+        sysMenu && h('div', { onMouseLeave: () => setSysMenu(false), className: 'absolute top-12 right-0 z-50 w-52 border border-white/15 bg-[#141822]/95 p-1 text-xs shadow-2xl backdrop-blur-2xl' },
+          h('button', { onClick: () => { window.tv?.openVpn?.(); setSysMenu(false); }, className: 'block w-full px-4 py-2.5 text-left hover:bg-white/15' }, 'VPN Ba\u011flant\u0131s\u0131'),
+          h('button', { onClick: () => { setCurUser(null); setSysMenu(false); }, className: 'block w-full px-4 py-2.5 text-left hover:bg-white/15' }, 'Kullan\u0131c\u0131 De\u011fi\u015ftir (' + curUser.name + ')'),
+          h('button', { onClick: () => window.tv?.minimize?.(), className: 'block w-full px-4 py-2.5 text-left hover:bg-white/15' }, 'Masa\u00fcst\u00fcne D\u00f6n'),
+          h('button', { onClick: () => window.tv?.quit?.(), className: 'block w-full px-4 py-2.5 text-left text-rose-400 hover:bg-rose-500/20' }, 'Sistemi Kapat')
+        )
+      )
+    ),
+    h('section', { className: 'relative z-10 flex items-start gap-2.5 px-12 pt-2' },
+      h('div', { className: 'flex flex-col items-start' },
+        h('div', { className: 'grid h-[106px] w-[106px] place-items-center rounded-[18px] border border-white/25 bg-white/[0.1] ring-2 ring-white/85 shadow-[0_0_25px_rgba(255,255,255,0.22)] backdrop-blur-xl' },
+          h('div', { className: 'grid h-11 w-11 place-items-center rounded-full border-2 border-white text-lg' }, '\u27a2')
+        ),
+        h('span', { className: 'mt-2 text-[15px] font-light tracking-wide text-white/95' }, 'Ke\u015ffet')
+      ),
+      list.map((it, i) => {
+        const active = i === idx;
+        const art = it.id === 'val' ? 'from-[#ff4655] via-[#7f1d1d] to-[#0f1923]' : it.id === 'gta4' ? 'from-[#d97706] via-[#78350f] to-[#1c1917]' : it.id === 'rbx' ? 'from-[#00a2ff] via-[#1e3a8a] to-[#090d16]' : it.id === 'yt' ? 'from-[#ff0000] via-[#881337] to-[#09090b]' : it.id === 'sp' ? 'from-[#1db954] via-[#064e3b] to-[#09090b]' : 'from-indigo-500 via-slate-900 to-black';
+        return h('button', { key: it.id, onClick: () => { if (active) launch(it); else setIdx(i); }, className: 'group relative h-[82px] w-[82px] overflow-hidden rounded-[16px] transition-all duration-200 ' + (active ? 'scale-[1.06] ring-2 ring-white shadow-[0_0_22px_rgba(255,255,255,0.4)]' : 'opacity-90 hover:opacity-100 ring-1 ring-white/15') },
+          it.cover ? h('img', { src: it.cover, className: 'h-full w-full object-cover' }) : h('div', { className: 'grid h-full w-full place-items-center bg-gradient-to-br ' + art + ' p-1.5 text-center text-[11px] font-extrabold tracking-tight text-white drop-shadow' }, it.title)
+        );
+      })
+    ),
+    h('main', { className: 'relative z-10 flex-1 flex flex-col justify-end px-12 pb-7 pt-2' },
+      h('div', { className: 'mb-2.5 text-[21px] font-light tracking-wide text-white/95' }, 'Tekrar ho\u015f geldin, ' + curUser.name),
+      h('div', { className: 'grid h-[380px] grid-cols-4 grid-rows-3 gap-3.5' },
+        h('div', { style: { gridColumn: '1 / span 1', gridRow: '1 / span 1' }, className: 'flex flex-col justify-between rounded-2xl border border-white/10 bg-[#1a1c23]/80 p-4 backdrop-blur-2xl' },
+          h('div', { className: 'flex items-center gap-4 text-xs text-white/90' }, h('span', null, '\ud83c\udfc6 ' + (cur?.tr || '26')), h('span', null, '\u23f1 ' + (cur?.hours || '142s')), h('span', null, '\ud83c\udfae ' + items.length)),
+          h('div', { className: 'text-[11px] text-white/55' }, 'En \u00e7ok oynanan: ' + (cur?.title || 'VALORANT'))
+        ),
+        h('div', { style: { gridColumn: '1 / span 1', gridRow: '2 / span 1' }, className: 'flex items-center gap-4 rounded-2xl border border-white/10 bg-[#1a1c23]/80 p-4 backdrop-blur-2xl' },
+          h('div', { className: 'grid h-14 w-14 place-items-center rounded-xl border border-white/15 bg-white/[0.04] text-xl' }, '\ud83c\udfae'),
+          h('div', null, h('div', { className: 'text-sm font-normal text-white' }, 'DualSense / Klavye'), h('div', { className: 'text-[11px] text-white/50' }, '1. Oyuncu Aktif'))
+        ),
+        h('div', { style: { gridColumn: '1 / span 1', gridRow: '3 / span 1' }, className: 'flex items-center justify-between rounded-2xl border border-white/10 bg-[#1a1c23]/80 p-4 backdrop-blur-2xl' },
+          h('div', null, h('div', { className: 'text-xs font-medium text-white/95' }, 'Depolama Alan\u0131'), h('div', { className: 'mt-1.5 text-[11px] text-white/65' }, '\u2022 Oyunlar ve Uygulamalar')),
+          h('div', { className: 'grid h-12 w-12 place-items-center rounded-full border-4 border-sky-400/70 text-[10px] text-white/85' }, items.length + ' App')
+        ),

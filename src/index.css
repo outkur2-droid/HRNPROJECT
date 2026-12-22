@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+* { box-sizing: border-box; user-select: none; }
+::-webkit-scrollbar { display: none; }
+@keyframes rgbGlow{0%,100%{box-shadow:0 0 38px #ff0055,0 0 18px #ff0055;border-color:#ff77aa}25%{box-shadow:0 0 38px #00e5ff,0 0 18px #00e5ff;border-color:#88f4ff}50%{box-shadow:0 0 38px #7c3aed,0 0 18px #a855f7;border-color:#d8b4fe}75%{box-shadow:0 0 38px #10b981,0 0 18px #34d399;border-color:#6ee7b7}} .rgb-glow{animation:rgbGlow 4s linear infinite;}
+@keyframes ps5MenuEnter {
+  0% { opacity: 0; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes ps5TopIn {
+  0% { opacity: 0; transform: translateY(-26px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes ps5HubIn {
+  0% { opacity: 0; transform: translateY(38px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes ps5FadeVeil {
+  0% { opacity: 1; }
+  100% { opacity: 0; pointer-events: none; }
+}
+@keyframes ps5CardSlide { 0% { opacity: 0; transform: translateX(150px) scale(0.92); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
+
+@keyframes ps5ModalBg { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes ps5ModalPop { 0% { opacity: 0; transform: scale(0.93) translateY(22px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+
+@keyframes ps5BootBeam { 0% { opacity: 0; transform: scaleX(0.1); } 45% { opacity: 0.9; transform: scaleX(1); } 100% { opacity: 0.25; transform: scaleX(1.15); } }
