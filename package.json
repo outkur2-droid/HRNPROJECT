@@ -1,56 +1,57 @@
 {
-    "name": "hrnproject",
-    "version": "1.0.0",
-    "main": "main.js",
-    "scripts": {
-        "dev": "vite",
-        "build": "vite build",
-        "start": "electron .",
-        "dist": "vite build && electron-builder"
-    },
-    "devDependencies": {
-        "@tailwindcss/vite": "^4.3.5",
-        "@vitejs/plugin-react": "^6.4.0",
-        "electron": "^45.8.2",
-        "electron-builder": "^26.18.0",
-        "tailwindcss": "^4.3.5",
-        "vite": "^8.4.5"
-    },
-    "description": "PlayStation 5 PC & Linux Console Launcher",
-    "author": "outku",
-    "build": {
-        "appId": "com.hrnproject.launcher",
-        "productName": "HRNPROJECT",
-        "directories": {
-            "output": "release"
-        },
-        "files": [
-            "dist/**/*",
-            "main.js",
-            "preload.js",
-            "package.json"
-        ],
-        "win": {
-            "target": [
-                "nsis"
-            ]
-        },
-        "nsis": {
-            "oneClick": false,
-            "allowToChangeInstallationDirectory": true
-        },
-        "linux": {
-            "target": [
-                "AppImage",
-                "deb"
-            ],
-            "category": "Game"
-        }
-    },
-    "dependencies": {
-        "framer-motion": "^15.0.3",
-        "lucide-react": "^1.95.0",
-        "react": "^19.3.1",
-        "react-dom": "^19.3.1"
-    }
+    "name":  "hrnproject",
+    "version":  "1.0.0",
+    "main":  "main.js",
+    "scripts":  {
+                    "dev":  "vite",
+                    "build":  "vite build",
+                    "start":  "electron .",
+                    "dist":  "vite build \u0026\u0026 electron-builder"
+                },
+    "devDependencies":  {
+                            "@tailwindcss/vite":  "^4.3.5",
+                            "@vitejs/plugin-react":  "^6.4.0",
+                            "electron":  "^45.8.2",
+                            "electron-builder":  "^26.18.0",
+                            "tailwindcss":  "^4.3.5",
+                            "vite":  "^8.4.5"
+                        },
+    "description":  "PlayStation 5 PC \u0026 Linux Console Launcher",
+    "author":  "outku",
+    "build":  {
+                  "appId":  "com.hrnproject.launcher",
+                  "productName":  "HRNPROJECT",
+                  "directories":  {
+                                      "output":  "release"
+                                  },
+                  "files":  [
+                                "dist/**/*",
+                                "main.js",
+                                "preload.js",
+                                "package.json"
+                            ],
+                  "win":  {
+                              "target":  [
+                                             "nsis"
+                                         ]
+                          },
+                  "nsis":  {
+                               "oneClick":  false,
+                               "allowToChangeInstallationDirectory":  true
+                           },
+                  "linux":  {
+                                "target":  [
+                                               "AppImage",
+                                               "deb"
+                                           ],
+                                "category":  "Game"
+                            },
+                  "icon":  "build/icon.png"
+              },
+    "dependencies":  {
+                         "framer-motion":  "^15.0.3",
+                         "lucide-react":  "^1.95.0",
+                         "react":  "^19.3.1",
+                         "react-dom":  "^19.3.1"
+                     }
 }
