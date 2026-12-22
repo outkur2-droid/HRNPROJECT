@@ -19,12 +19,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node -e "const fs=require('fs');fs.mkdirSync('music',{recursive:true});['bgm.mp3','boot.mp3'].forEach(f=>{if(!fs.existsSync('music/'+f))fs.writeFileSync('music/'+f,Buffer.from('SU3QzAAAAAA=','base64'))})"
+      - run: node -e "const fs=require('fs'),path=require('path');['src/App.jsx','src/BootScreen.jsx'].forEach(f=>{if(!fs.existsSync(f))return;const c=fs.readFileSync(f,'utf8');for(const m of c.matchAll(/from\s+['\"]([^'\"]+\.mp3)['\"]/g)){const p=path.resolve(path.dirname(f),m[1]);fs.mkdirSync(path.dirname(p),{recursive:true});if(!fs.existsSync(p))fs.writeFileSync(p,Buffer.from('SU3QzAAAAAA=','base64'))}})"
       - run: npm install --legacy-peer-deps
       - run: npx vite build && npx electron-builder --publish never
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name == 'main' && 'v1.0.4' || github.ref_name }}
+          tag_name: ${{ github.ref_name == 'main' && 'v1.0.5' || github.ref_name }}
           files: |
             release/*.exe
             release/*.AppImage
