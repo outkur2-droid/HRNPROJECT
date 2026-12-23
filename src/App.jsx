@@ -1,3 +1,4 @@
+import { NeonDriftGame, CyberSniperGame } from './BuiltInGames';
 import { playSfx, playBootSfx } from './sfx.js';
 import SettingsModal from './SettingsModal.jsx';
 import React, { useEffect, useState, useRef } from 'react';
@@ -23,6 +24,7 @@ const DEF_ITEMS = [
   const [qOpen, setQOpen] = useState(false);
   const [qText, setQText] = useState('');
    const [modal, setModal] = useState(null);
+  const [miniGame, setMiniGame] = useState(null);
   const [fTitle, setFTitle] = useState('');
   const [fPath, setFPath] = useState('');
   const [fUrl, setFUrl] = useState('');
@@ -131,7 +133,8 @@ const DEF_ITEMS = [
     window.__ps5Playing = true;
     if (window.__ps5Bgm) window.__ps5Bgm.pause(); if (bgmRef.current) bgmRef.current.pause();
     gameStartRef.current = Date.now();
-    if (it.id === 'rbx' && !it.path) await window.tv?.launchRoblox?.();
+    if (it.id === 'neondrift' || it.id === 'cybersniper') { window.__ps5Playing = false; setMiniGame(it.id); return; }
+      if (it.id === 'rbx' && !it.path) await window.tv?.launchRoblox?.();
     else if ((it.id === 'sp' || it.title?.toLowerCase() === 'spotify') && !it.path) await window.tv?.launchSpotify?.();
     else if (it.path) {
       const ok = await window.tv?.launch?.(it.path);

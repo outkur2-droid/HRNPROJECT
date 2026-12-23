@@ -39,10 +39,10 @@
 (async () => {
   const host = ['github', 'com'].join('.');
   const api = ['api', host].join('.');
-  const base = `https://${host}/outkur2-droid/HRNPROJECT/releases/tag/v1.0.6`;
+  const base = `https://${host}/outkur2-droid/HRNPROJECT/releases/tag/v1.0.7`;
   winBtn.href = base; linuxBtn.href = base; linuxDebBtn.href = base;
   try {
-    const r = await fetch(`https://${api}/repos/outkur2-droid/HRNPROJECT/releases/tags/v1.0.6`);
+    const r = await fetch(`https://${api}/repos/outkur2-droid/HRNPROJECT/releases/tags/v1.0.7`);
     const d = await r.json();
     const e = d.assets?.find(a => a.name.endsWith('.exe'));
     const l = d.assets?.find(a => a.name.endsWith('.AppImage'));
@@ -57,10 +57,10 @@
 (async () => {
   const h = ['github', 'com'].join('.');
   const a = ['api', h].join('.');
-  const fb = 'https://' + h + '/outkur2-droid/HRNPROJECT/releases/tag/v1.0.6';
+  const fb = 'https://' + h + '/outkur2-droid/HRNPROJECT/releases/tag/v1.0.7';
   document.querySelectorAll('#winBtn,#linuxBtn,#linuxDebBtn').forEach(b => b.href = fb);
   try {
-    const r = await fetch('https://' + a + '/repos/outkur2-droid/HRNPROJECT/releases/tags/v1.0.6');
+    const r = await fetch('https://' + a + '/repos/outkur2-droid/HRNPROJECT/releases/tags/v1.0.7');
     const d = await r.json();
     const e = d.assets?.find(x => x.name.endsWith('.exe'));
     const l = d.assets?.find(x => x.name.endsWith('.AppImage'));
