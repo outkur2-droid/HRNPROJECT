@@ -1,0 +1,93 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Sınıf Memory Oyunu</title>
+<style>*{box-sizing:border-box;margin:0;padding:0;font-family:Segoe UI,sans-serif;user-select:none}body{min-height:100vh;background:radial-gradient(circle at top,#0f172a,#020617);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:rgba(15,23,42,.9);padding:9px 20px;border-radius:999px;border:1px solid rgba(56,189,248,.45);font-weight:800;font-size:14px}
+.btn{padding:6px 14px;border-radius:999px;border:1px solid #38bdf8;background:rgba(56,189,248,.15);color:#fff;font-weight:800;cursor:pointer}.btn.act{background:#38bdf8;color:#020617}
+.grid{display:grid;gap:10px;perspective:1000px}
+.card{width:118px;height:132px;position:relative;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.2,.8,.2,1);cursor:pointer}
+.card.flip,.card.done{transform:rotateY(180deg)}.card.done .front{border-color:#4ade80;box-shadow:0 0 20px rgba(74,222,128,.5);background:linear-gradient(145deg,#064e3b,#0f172a)}
+.face{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center;border:2px solid rgba(56,189,248,.45)}
+.back{background:linear-gradient(145deg,#1e293b,#0f172a);font-size:28px;color:#38bdf8}
+.front{transform:rotateY(180deg);background:linear-gradient(145deg,#1e1b4b,#0f172a);gap:6px}
+.av{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;overflow:hidden;border:2px solid rgba(255,255,255,.35)}
+.nm{font-size:11.5px;font-weight:900;line-height:1.15;color:#f8fafc;word-break:break-word}
+.ov{position:fixed;inset:0;background:rgba(2,6,23,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:30}</style></head><body>
+<div class="top"><span style="color:#38bdf8">🧠 SINIF MEMORY</span><button class="btn" id="b12" onclick="init(12,4)">KOLAY (6 İSİM)</button><button class="btn" id="b18" onclick="init(18,6)">ORTA (9 İSİM)</button><button class="btn act" id="b28" onclick="init(28,7)">TÜM SINIF (14 İSİM)</button><span style="color:#fde047" id="scTxt">SKOR: 0</span><span id="mvTxt">HAMLE: 0</span><span style="color:#a5f3fc" id="tmTxt">01:15</span><span style="color:#4ade80" id="recTxt">🏆 REKOR: -</span></div>
+<div class="grid" id="grid"></div>
+<div class="ov" id="ov"><div id="ovT" style="font-size:42px;font-weight:900;color:#4ade80">🏆 SINIFI TAMAMLADIN!</div><div id="ovS" style="font-size:22px;text-align:center"></div><button class="btn act" style="padding:14px 32px;font-size:16px" onclick="init(curN,curC)">↻ TEKRAR OYNA</button></div><script>
+function mkFace({skin='#fde2d2',hair='#3b2314',eye='#4a2c11',style='short',glasses=false,crown=false,hijab=null,lash=false}){
+  let b='',f='',a='';
+  if(hijab){b=`<path d="M10 38c0-18 9-28 22-28s22 10 22 28v24H10z" fill="${hijab}"/>`;f=`<path d="M15 34c0-12 7-19 17-19s17 7 17 19c-4-5-10-7-17-7s-13 2-17 7z" fill="${hijab}"/><path d="M16 44q16 12 32 0v18H16z" fill="${hijab}"/>`;}
+  else if(style==='long'){b=`<path d="M11 32c0-14 8-22 21-22s21 8 21 22v28H11z" fill="${hair}"/>`;f=`<path d="M13 33c1-13 8-20 19-20s18 7 19 20c-4-8-10-10-19-10s-15 2-19 10z" fill="${hair}"/>`;}
+  else if(style==='curlyLong'){b=`<g fill="${hair}"><circle cx="13" cy="28" r="8"/><circle cx="51" cy="28" r="8"/><circle cx="11" cy="40" r="8"/><circle cx="53" cy="40" r="8"/><circle cx="13" cy="52" r="8"/><circle cx="51" cy="52" r="8"/><circle cx="32" cy="18" r="14"/></g>`;f=`<g fill="${hair}"><circle cx="20" cy="21" r="6"/><circle cx="28" cy="19" r="6"/><circle cx="36" cy="19" r="6"/><circle cx="44" cy="21" r="6"/></g>`;}
+  else if(style==='curlyShort'){f=`<g fill="${hair}"><circle cx="17" cy="25" r="5.5"/><circle cx="23" cy="20" r="6"/><circle cx="32" cy="18" r="6.5"/><circle cx="41" cy="20" r="6"/><circle cx="47" cy="25" r="5.5"/></g>`;}
+  else if(style==='med'){f=`<path d="M12 34c0-15 8-23 20-23s20 8 20 23c-3-7-8-9-13-7-3 2-5 2-7 0-5-2-10 0-20 7z" fill="${hair}"/>`;}
+  else{f=`<path d="M14 31c0-13 7-20 18-20s18 7 18 20c-3-7-9-9-18-9s-15 2-18 9z" fill="${hair}"/>`;}
+  if(glasses)a+=`<g stroke="#0f172a" stroke-width="2" fill="rgba(255,255,255,0.18)"><rect x="17" y="29" width="12" height="8" rx="2.5"/><rect x="35" y="29" width="12" height="8" rx="2.5"/><line x1="29" y1="33" x2="35" y2="33"/></g>`;
+  if(crown)a+=`<path d="M19 16l3-9 6 5 4-7 4 7 6-5 3 9z" fill="#facc15" stroke="#b45309" stroke-width="1.2"/>`;
+  const ls=lash?`<path d="M19 31l-2-2M45 31l2-2" stroke="#111" stroke-width="1.5" stroke-linecap="round"/>`:'';
+  return `<svg viewBox="0 0 64 64" width="64" height="64">${b}<circle cx="32" cy="36" r="18" fill="${skin}"/>${f}<path d="M20 27q4-2.5 8 0M36 27q4-2.5 8 0" stroke="${hair==='#fde047'?'#a16207':hair}" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="24" cy="33" r="3.8" fill="#fff"/><circle cx="40" cy="33" r="3.8" fill="#fff"/><circle cx="24" cy="33" r="2.4" fill="${eye}"/><circle cx="40" cy="33" r="2.4" fill="${eye}"/><circle cx="24" cy="33" r="1.1" fill="#111"/><circle cx="40" cy="33" r="1.1" fill="#111"/><circle cx="24.8" cy="32.2" r="0.7" fill="#fff"/><circle cx="40.8" cy="32.2" r="0.7" fill="#fff"/>${ls}<path d="M32 35v4.5" stroke="rgba(0,0,0,0.22)" stroke-width="1.6" stroke-linecap="round"/><path d="M26 44.5q6 4.5 12 0" stroke="#b91c1c" stroke-width="2.2" fill="none" stroke-linecap="round"/>${a}</svg>`;
+}
+const classList=Array.of(
+  {id:1,name:'EFE',bg:'#0369a1',face:mkFace({skin:'#fde2d2',hair:'#78553a',eye:'#4a2c11',style:'short',glasses:true})},
+  {id:2,name:'MİRAÇ',bg:'#4338ca',face:mkFace({skin:'#fde2d2',hair:'#ca9a2e',eye:'#7c6f24',style:'short'})},
+  {id:3,name:'BABAPROHARUN',bg:'#92400e',face:mkFace({skin:'#fde2d2',hair:'#facc15',eye:'#7c6f24',style:'med',crown:true})},
+  {id:4,name:'SABUNUM DÜŞTÜ',bg:'#0f766e',face:mkFace({skin:'#5c3824',hair:'#111827',eye:'#2b1708',style:'curlyShort'})},
+  {id:5,name:'MUSTAFA MISTIK',bg:'#1d4ed8',face:mkFace({skin:'#fde2d2',hair:'#78553a',eye:'#4a2c11',style:'med'})},
+  {id:6,name:'AHMETESMER',bg:'#7c2d12',face:mkFace({skin:'#b87a56',hair:'#1f1612',eye:'#3b200c',style:'med'})},
+  {id:7,name:'SERAFETTİNKELLE',bg:'#991b1b',face:mkFace({skin:'#fde2d2',hair:'#111827',eye:'#3b200c',style:'med'})},
+  {id:8,name:'HAVVA',bg:'#9d174d',face:mkFace({skin:'#fde2d2',hair:'#3b2314',eye:'#4a2c11',style:'curlyLong',lash:true})},
+  {id:9,name:'AZRA',bg:'#6b21a8',face:mkFace({skin:'#fde2d2',hair:'#855e42',eye:'#4a2c11',style:'long',lash:true})},
+  {id:10,name:'MÜGE',bg:'#155e75',face:mkFace({skin:'#fde2d2',hair:'#111827',eye:'#3b200c',style:'long',lash:true})},
+  {id:11,name:'ZAMALEY ZAMAN (MELEK)',bg:'#be123c',face:mkFace({skin:'#fde2d2',hair:'#111827',eye:'#3b200c',style:'long',lash:true})},
+  {id:12,name:'HACER',bg:'#065f46',face:mkFace({skin:'#fde2d2',eye:'#4a2c11',hijab:'#f472b6',glasses:true,lash:true})},
+  {id:13,name:'ASİYE',bg:'#3730a3',face:mkFace({skin:'#fde2d2',hair:'#855e42',eye:'#4a2c11',style:'long',lash:true})},
+  {id:14,name:'TUNÇBİLEK',bg:'#0f766e',face:mkFace({skin:'#fde2d2',hair:'#111827',eye:'#3b200c',style:'short'})}
+);function getRec(n){try{return JSON.parse(localStorage.getItem('mem_rec_'+n)||'null');}catch(e){return null;}}
+function showRec(n){const r=getRec(n);recTxt.textContent=r?`🏆 REKOR: ${r.sc} P (${r.mv}H • ${r.sec}sn)`:'🏆 REKOR: -';}
+let curN=28,curC=7,open=new Array(),lock=false,moves=0,score=0,combo=1,matched=0,tmr=null;
+function init(n,cols){
+  curN=n;curC=cols;ov.style.display='none';open=new Array();lock=false;moves=0;score=0;combo=1;matched=0;
+  Array.of(12,18,28).forEach(k=>document.getElementById('b'+k).className='btn'+(k===n?' act':''));
+  let left=n===28?80:50,sec=0;
+  const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  scTxt.textContent='SKOR: 0';mvTxt.textContent='HAMLE: 0';tmTxt.textContent=fmt(left);tmTxt.style.color='#a5f3fc';showRec(n);
+  clearInterval(tmr);
+  tmr=setInterval(()=>{
+    left--;sec++;tmTxt.textContent=fmt(Math.max(0,left));
+    if(left<=10)tmTxt.style.color='#f43f5e';
+    if(left<=0){clearInterval(tmr);lock=true;ovT.style.color='#f43f5e';ovT.textContent='⏰ SÜRE BİTTİ!';ovS.textContent=`SKOR: ${score} • HAMLE: ${moves}`;ov.style.display='flex';}
+  },1000);
+  const sub=classList.slice(0,n/2),deck=sub.concat(sub).sort(()=>Math.random()-.5);
+  grid.style.gridTemplateColumns=`repeat(${cols},118px)`;grid.innerHTML='';
+  deck.forEach(item=>{
+    const c=document.createElement('div');c.className='card';
+    c.innerHTML=`<div class="face back">✦</div><div class="face front"><div class="av" style="background:${item.bg}">${item.face}</div><div class="nm">${item.name}</div></div>`;
+    c.onclick=()=>{
+      if(lock||c.classList.contains('flip')||c.classList.contains('done'))return;
+      c.classList.add('flip');open.push({c,id:item.id});
+      if(open.length===2){
+        moves++;mvTxt.textContent='HAMLE: '+moves;lock=true;
+        const a=open.at(0),b=open.at(1);
+        if(a.id===b.id){
+          setTimeout(()=>{
+            a.c.classList.add('done');b.c.classList.add('done');score+=100*combo;combo++;matched+=2;
+            scTxt.textContent='SKOR: '+score+' (x'+combo+')';open=new Array();lock=false;
+            if(matched===n){
+              clearInterval(tmr);const prev=getRec(n),isNew=!prev||score>prev.sc||(score===prev.sc&&moves<prev.mv);
+              if(isNew){localStorage.setItem('mem_rec_'+n,JSON.stringify({sc:score,mv:moves,sec}));showRec(n);}
+              ovT.style.color='#4ade80';ovT.textContent='🏆 SINIFI TAMAMLADIN!';
+              ovS.innerHTML=(isNew?'<div style="color:#fde047;font-weight:900;margin-bottom:6px">🎉 YENİ SINIF REKORU!</div>':'')+`SKOR: ${score} • HAMLE: ${moves} • SÜRE: ${sec}sn`;
+              ov.style.display='flex';
+            }
+          },350);
+        }else{
+          combo=1;scTxt.textContent='SKOR: '+score;
+          setTimeout(()=>{a.c.classList.remove('flip');b.c.classList.remove('flip');open=new Array();lock=false;},750);
+        }
+      }
+    };
+    grid.appendChild(c);
+  });
+}
+init(28,7);
+</script></body></html>

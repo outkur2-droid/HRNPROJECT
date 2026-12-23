@@ -1,4 +1,3 @@
-import { NeonDriftGame, CyberSniperGame } from './BuiltInGames';
 import { playSfx, playBootSfx } from './sfx.js';
 import SettingsModal from './SettingsModal.jsx';
 import React, { useEffect, useState, useRef } from 'react';
@@ -8,15 +7,13 @@ import { Ps5Particles } from './ps5particles.js';
 import bgmSrc from '../music/bgm.mp3';
 const h = React.createElement;
 const DEF_ITEMS = [
-  { id: 'val', title: 'VALORANT', cat: 'games', path: '', url: '', cover: '', hours: '142s', tr: '18 / 30', desc: 'Taktiksel 5v5 karakter tabanlı nişancı oyunu.' },
-  { id: 'gta4', title: 'GTA IV', cat: 'games', path: '', url: '', cover: '', hours: '86s', tr: '34 / 55', desc: 'Liberty City sokaklarında Niko Bellic hikayesi.' },
-  { id: 'rbx', title: 'ROBLOX', cat: 'games', path: '', url: '', cover: '', hours: '64s', tr: '12 / 20', desc: 'Milyonlarca topluluk deneyimi ve oyun dünyası.' },
-  { id: 'yt', title: 'YouTube', cat: 'media', path: '', url: 'https://youtube.com', cover: '', hours: '210s', tr: 'Medya', desc: 'Videolar, canlı yayınlar ve abonelikler.' },
-  { id: 'sp', title: 'Spotify', cat: 'media', path: '', url: 'https://spotify.com', cover: '', hours: '95s', tr: 'Medya', desc: 'Müzikler ve çalma listeleri.' }
+  { id: 'fps3d', title: '3D TAKTİK FPS', cat: 'games', path: '', url: 'games/fps3d.html', cover: '', hours: '0s', tr: '0 / 10' },
+  { id: 'racing3d', title: 'NEED FOR NEON 3D', cat: 'games', path: '', url: 'games/racing3d.html', cover: '', hours: '0s', tr: '0 / 10' },
+  { id: 'memory3d', title: 'SINIF MEMORY', cat: 'games', path: '', url: 'games/memory.html', cover: '', hours: '0s', tr: '0 / 14' },  { id: 'yt', title: 'YouTube', cat: 'media', path: '', url: 'https://youtube.com', cover: '', hours: '210s', tr: 'Medya', desc: 'Videolar, canlı yayınlar ve abonelikler.' },
 ];export default function App() {
   const [users, setUsers] = useState(() => { try { return JSON.parse(localStorage.getItem('ps5_users')) || [{ id: 'u1', name: 'Utku' }]; } catch { return [{ id: 'u1', name: 'Utku' }]; } });
   const [curUser, setCurUser] = useState(null);
-  const [items, setItems] = useState(() => { try { return JSON.parse(localStorage.getItem('ps5_items')) || DEF_ITEMS; } catch { return DEF_ITEMS; } });
+  const [items, setItems] = useState(() => { try { return (JSON.parse(localStorage.getItem('ps5_items')) || DEF_ITEMS); } catch { return DEF_ITEMS; } });
   const [cat, setCat] = useState('all');
   const [idx, setIdx] = useState(0);
   const [clock, setClock] = useState('');
@@ -24,7 +21,6 @@ const DEF_ITEMS = [
   const [qOpen, setQOpen] = useState(false);
   const [qText, setQText] = useState('');
    const [modal, setModal] = useState(null);
-  const [miniGame, setMiniGame] = useState(null);
   const [fTitle, setFTitle] = useState('');
   const [fPath, setFPath] = useState('');
   const [fUrl, setFUrl] = useState('');
@@ -133,8 +129,7 @@ const DEF_ITEMS = [
     window.__ps5Playing = true;
     if (window.__ps5Bgm) window.__ps5Bgm.pause(); if (bgmRef.current) bgmRef.current.pause();
     gameStartRef.current = Date.now();
-    if (it.id === 'neondrift' || it.id === 'cybersniper') { window.__ps5Playing = false; setMiniGame(it.id); return; }
-      if (it.id === 'rbx' && !it.path) await window.tv?.launchRoblox?.();
+    if (it.id === 'rbx' && !it.path) await window.tv?.launchRoblox?.();
     else if ((it.id === 'sp' || it.title?.toLowerCase() === 'spotify') && !it.path) await window.tv?.launchSpotify?.();
     else if (it.path) {
       const ok = await window.tv?.launch?.(it.path);
